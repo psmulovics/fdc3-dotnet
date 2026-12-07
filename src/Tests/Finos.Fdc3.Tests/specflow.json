@@ -1,0 +1,8 @@
+{
+  "language": {
+    "feature": "en"
+  },
+  "stepAssemblyName": "Finos.Fdc3.Tests",
+  "bindingCulture": "en-US",
+  "unitTestProvider": "nunit"
+}
