@@ -164,6 +164,144 @@ public class Fdc3StepDefinitions
         NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new MockIntentResolution(appMetadata, null!));
     }
 
+    [Then(@"creating an AppIntent with null intent should throw ArgumentNullException")]
+    public void ThenCreatingAppIntentWithNullIntentThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new AppIntent(null!, new[] { new AppMetadata("testapp") }));
+    }
+
+    [Then(@"creating an AppIntent with null apps should throw ArgumentNullException")]
+    public void ThenCreatingAppIntentWithNullAppsThrows()
+    {
+        var metadata = new IntentMetadata("ViewChart", "View Chart");
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new AppIntent(metadata, null!));
+    }
+
+    [Then(@"creating an Icon with null src should throw ArgumentNullException")]
+    public void ThenCreatingIconWithNullSrcThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new Icon(null!));
+    }
+
+    [Then(@"creating an Image with null src should throw ArgumentNullException")]
+    public void ThenCreatingImageWithNullSrcThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new Image(null!));
+    }
+
+    // Error constants verification steps
+    [Then(@"OpenError\.([A-Za-z]+) is ""([^""]*)""")]
+    public void ThenOpenErrorConstantIs(string constantName, string expectedValue)
+    {
+        var value = typeof(OpenError).GetProperty(constantName, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null);
+        NUnit.Framework.Assert.That(value?.ToString(), Is.EqualTo(expectedValue));
+    }
+
+    [Then(@"ResolveError\.([A-Za-z]+) is ""([^""]*)""")]
+    public void ThenResolveErrorConstantIs(string constantName, string expectedValue)
+    {
+        var value = typeof(ResolveError).GetProperty(constantName, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null);
+        NUnit.Framework.Assert.That(value?.ToString(), Is.EqualTo(expectedValue));
+    }
+
+    [Then(@"ResultError\.([A-Za-z]+) is ""([^""]*)""")]
+    public void ThenResultErrorConstantIs(string constantName, string expectedValue)
+    {
+        var value = typeof(ResultError).GetProperty(constantName, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null);
+        NUnit.Framework.Assert.That(value?.ToString(), Is.EqualTo(expectedValue));
+    }
+
+    [Then(@"ChannelError\.([A-Za-z]+) is ""([^""]*)""")]
+    public void ThenChannelErrorConstantIs(string constantName, string expectedValue)
+    {
+        var value = typeof(ChannelError).GetProperty(constantName, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null);
+        NUnit.Framework.Assert.That(value?.ToString(), Is.EqualTo(expectedValue));
+    }
+
+    [Then(@"CloseError\.([A-Za-z]+) is ""([^""]*)""")]
+    public void ThenCloseErrorConstantIs(string constantName, string expectedValue)
+    {
+        var value = typeof(CloseError).GetProperty(constantName, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null);
+        NUnit.Framework.Assert.That(value?.ToString(), Is.EqualTo(expectedValue));
+    }
+
+    // Icon/Image creation steps
+    [Given(@"""([^""]*)"" is an Icon with src ""([^""]*)""")]
+    public void GivenIconWithSrc(string varName, string src)
+    {
+        var icon = new Icon(src);
+        Props[varName] = icon;
+    }
+
+    [Given(@"""([^""]*)"" is an Icon with src ""([^""]*)"" and size ""([^""]*)""")]
+    public void GivenIconWithSrcAndSize(string varName, string src, string size)
+    {
+        var icon = new Icon(src, size);
+        Props[varName] = icon;
+    }
+
+    [Given(@"""([^""]*)"" is an Image with src ""([^""]*)""")]
+    public void GivenImageWithSrc(string varName, string src)
+    {
+        var image = new Image(src);
+        Props[varName] = image;
+    }
+
+    [Given(@"""([^""]*)"" is an Image with src ""([^""]*)"" and size ""([^""]*)""")]
+    public void GivenImageWithSrcAndSize(string varName, string src, string size)
+    {
+        var image = new Image(src, size);
+        Props[varName] = image;
+    }
+
+    // IntentMetadata creation steps
+    [Given(@"""([^""]*)"" is an IntentMetadata with name ""([^""]*)"" and displayName ""([^""]*)""")]
+    public void GivenIntentMetadataWithNameAndDisplayName(string varName, string name, string displayName)
+    {
+        var metadata = new IntentMetadata(name, displayName);
+        Props[varName] = metadata;
+    }
+
+    // AppIntent creation steps
+    [Given(@"""([^""]*)"" is an AppIntent with intent ""([^""]*)"" and apps ""([^""]*)""")]
+    public void GivenAppIntentWithIntentAndApps(string varName, string intentPath, string appsPath)
+    {
+        var intent = ResolvePropertyPath(intentPath);
+        var apps = ResolvePropertyPath(appsPath);
+        
+        if (intent is IIntentMetadata intentMetadata && apps is IAppMetadata[] appArray)
+        {
+            var appIntent = new AppIntent(intentMetadata, appArray);
+            Props[varName] = appIntent;
+        }
+        else
+        {
+            throw new InvalidOperationException($"Invalid intent or apps: {intentPath}, {appsPath}");
+        }
+    }
+
+    // Array creation steps
+    [Given(@"""([^""]*)"" is an array containing an AppMetadata with appId ""([^""]*)""")]
+    public void GivenArrayWithAppMetadata(string varName, string appId)
+    {
+        var appMetadata = new AppMetadata(appId);
+        Props[varName] = new[] { appMetadata };
+    }
+
+    [Then(@"the number of apps in ""([^""]*)"" is ([0-9]+)")]
+    public void ThenNumberOfAppsIs(string arrPath, int expectedCount)
+    {
+        var arr = ResolvePropertyPath(arrPath);
+        if (arr is IAppMetadata[] appArray)
+        {
+            NUnit.Framework.Assert.That(appArray.Length, Is.EqualTo(expectedCount));
+        }
+        else
+        {
+            throw new InvalidOperationException($"Expected array at {arrPath}");
+        }
+    }
+
     // Test helper class
     private class MockIntentResolution : IntentResolution
     {
