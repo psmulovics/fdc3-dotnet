@@ -906,6 +906,37 @@ public class Fdc3StepDefinitions
         Props[varName] = instrumentList;
     }
 
+    // AntiReplayClaims creation steps
+    [Given(@"""([^""]*)"" is a new GUID")]
+    public void GivenNewGUID(string varName)
+    {
+        var guid = Guid.NewGuid().ToString();
+        Props[varName] = guid;
+    }
+
+    [Given(@"""([^""]*)"" is an AntiReplayClaims with iat ([0-9]+|-?[0-9]+) and exp ([0-9]+|-?[0-9]+) and jti ""([^""]*)""")]
+    public void GivenAntiReplayClaimsWithParameters(string varName, long iat, long exp, string jtiPath)
+    {
+        var jti = ResolvePropertyPath(jtiPath)?.ToString() ?? "";
+        var claims = new AntiReplayClaims(iat, exp, jti);
+        Props[varName] = claims;
+    }
+
+    [Then(@"creating an AntiReplayClaims with null jti should throw ArgumentNullException")]
+    public void ThenCreatingAntiReplayClaimsWithNullJtiThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => 
+            new AntiReplayClaims(1000000, 2000000, null!));
+    }
+
+    [Then(@"AntiReplayClaims should have read-only property ([A-Za-z]+)")]
+    public void ThenAntiReplayClaimsHasReadOnlyProperty(string propertyName)
+    {
+        var prop = typeof(AntiReplayClaims).GetProperty(propertyName);
+        NUnit.Framework.Assert.That(prop, Is.Not.Null);
+        NUnit.Framework.Assert.That(prop?.CanWrite, Is.False);
+    }
+
 }
 
 
