@@ -937,6 +937,33 @@ public class Fdc3StepDefinitions
         NUnit.Framework.Assert.That(prop?.CanWrite, Is.False);
     }
 
+    // OrganizationID creation steps
+    [Given(@"""([^""]*)"" is an OrganizationID with FDS_ID ""([^""]*)"" and LEI ""([^""]*)"" and PERMID ""([^""]*)""")]
+    public void GivenOrganizationIDWithProperties(string varName, string fdsId, string lei, string permid)
+    {
+        var orgId = new OrganizationID { FDS_ID = fdsId, LEI = lei, PERMID = permid };
+        Props[varName] = orgId;
+    }
+
+    // Organization creation steps
+    [Given(@"""([^""]*)"" is an Organization with orgId ""([^""]*)"" and name ""([^""]*)""")]
+    public void GivenOrganizationWithIdAndName(string varName, string orgIdPath, string name)
+    {
+        var orgId = ResolvePropertyPath(orgIdPath) as OrganizationID;
+        var org = new Organization(orgId!, name);
+        Props[varName] = org;
+    }
+
+    // Valuation creation steps
+    [Given(@"""([^""]*)"" is a Valuation with CURRENCY_ISOCODE ""([^""]*)"" and price ([0-9]+) and value ([0-9]+) and expiryTime ""([^""]*)"" and valuationTime ""([^""]*)"" and name ""([^""]*)""")]
+    public void GivenValuationWithProperties(string varName, string currencyCode, int price, int value, string expiryTimePath, string valuationTimePath, string name)
+    {
+        var expiryTime = ResolvePropertyPath(expiryTimePath)?.ToString() ?? "";
+        var valuationTime = ResolvePropertyPath(valuationTimePath)?.ToString() ?? "";
+        var valuation = new Valuation(currencyCode, price, value, expiryTime, valuationTime, null, name);
+        Props[varName] = valuation;
+    }
+
 }
 
 

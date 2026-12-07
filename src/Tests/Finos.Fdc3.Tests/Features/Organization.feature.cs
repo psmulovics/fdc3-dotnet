@@ -91,18 +91,25 @@ namespace Finos.Fdc3.Tests.Features
             {
                 this.ScenarioStart();
 #line 3
-    testRunner.Given("\"orgId\" is an OrgID with FIR \"FIR12345\"", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+    testRunner.Given("\"orgId\" is an OrganizationID with FDS_ID \"fdc_id\" and LEI \"lei\" and PERMID \"permi" +
+                        "d\"", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 4
-    testRunner.And("\"organization\" is an Organization with orgId \"{orgId}\" and name \"Acme Corp\"", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+    testRunner.And("\"organization\" is an Organization with orgId \"{orgId}\" and name \"organization\"", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 5
-    testRunner.Then("\"{organization.ID.FIR}\" is \"FIR12345\"", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+    testRunner.Then("\"{organization.ID.FDS_ID}\" is \"fdc_id\"", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
 #line 6
-    testRunner.And("\"{organization.Name}\" is \"Acme Corp\"", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+    testRunner.And("\"{organization.ID.LEI}\" is \"lei\"", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 7
+    testRunner.And("\"{organization.ID.PERMID}\" is \"permid\"", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 8
+    testRunner.And("\"{organization.Name}\" is \"organization\"", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 9
     testRunner.And("\"{organization.Type}\" equals ContextTypes.Organization", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
             }
