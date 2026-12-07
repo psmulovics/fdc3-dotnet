@@ -490,6 +490,298 @@ public class Fdc3StepDefinitions
                     Guid.NewGuid().ToString()));
         }
     }
+
+    // InstanceMetadata creation steps
+    [Given(@"""([^""]*)"" is an empty InstanceMetadata")]
+    public void GivenEmptyInstanceMetadata(string varName)
+    {
+        var metadata = new InstanceMetadata();
+        Props[varName] = metadata;
+    }
+
+    [Given(@"""([^""]*)"" is an InstanceMetadata with dictionary containing windowId ""([^""]*)"" and processId (\d+)")]
+    public void GivenInstanceMetadataWithDictionary(string varName, string windowId, int processId)
+    {
+        var dict = new Dictionary<string, object>
+        {
+            { "windowId", windowId },
+            { "processId", processId }
+        };
+        var metadata = new InstanceMetadata(dict);
+        Props[varName] = metadata;
+    }
+
+    [Given(@"""([^""]*)"" is an InstanceMetadata with null")]
+    public void GivenInstanceMetadataWithNull(string varName)
+    {
+        var metadata = new InstanceMetadata(null);
+        Props[varName] = metadata;
+    }
+
+    [Given(@"""([^""]*)"" is an InstanceMetadata with mixed types")]
+    public void GivenInstanceMetadataWithMixedTypes(string varName)
+    {
+        var dict = new Dictionary<string, object>
+        {
+            { "stringValue", "test" },
+            { "intValue", 42 },
+            { "doubleValue", 3.14 },
+            { "boolValue", true }
+        };
+        var metadata = new InstanceMetadata(dict);
+        Props[varName] = metadata;
+    }
+
+    [When(@"I add windowId ""([^""]*)"" to metadata")]
+    public void WhenIAddWindowIdToMetadata(string windowId)
+    {
+        var metadata = Props["metadata"] as IInstanceMetadata;
+        if (metadata != null)
+        {
+            metadata["windowId"] = windowId;
+        }
+    }
+
+    [When(@"I add processId (\d+) to metadata")]
+    public void WhenIAddProcessIdToMetadata(int processId)
+    {
+        var metadata = Props["metadata"] as IInstanceMetadata;
+        if (metadata != null)
+        {
+            metadata["processId"] = processId;
+        }
+    }
+
+    [When(@"I remove processId from metadata")]
+    public void WhenIRemoveProcessIdFromMetadata()
+    {
+        var metadata = Props["metadata"] as IInstanceMetadata;
+        if (metadata != null)
+        {
+            metadata.Remove("processId");
+        }
+    }
+
+    [Then(@"""([^""]*)"" should have count (\d+)")]
+    public void ThenShouldHaveCount(string varPath, int expectedCount)
+    {
+        var metadata = ResolvePropertyPath(varPath) as IInstanceMetadata;
+        NUnit.Framework.Assert.That(metadata?.Count, Is.EqualTo(expectedCount));
+    }
+
+    [Then(@"InstanceMetadata implements IDictionary<string, object>")]
+    public void ThenInstanceMetadataImplementsIDictionary()
+    {
+        var interfaces = typeof(InstanceMetadata).GetInterfaces();
+        var hasInterface = interfaces.Any(i => i.Name == "IDictionary`2" && 
+            i.GetGenericArguments()[0] == typeof(string) && 
+            i.GetGenericArguments()[1] == typeof(object));
+        NUnit.Framework.Assert.That(hasInterface, Is.True);
+    }
+
+    [Then(@"""([^""]*)"" should contain key windowId")]
+    public void ThenShouldContainKeyWindowId(string varPath)
+    {
+        var metadata = ResolvePropertyPath(varPath) as IInstanceMetadata;
+        NUnit.Framework.Assert.That(metadata?.ContainsKey("windowId"), Is.True);
+    }
+
+    [Then(@"""([^""]*)"" should not contain key processId")]
+    public void ThenShouldNotContainKeyProcessId(string varPath)
+    {
+        var metadata = ResolvePropertyPath(varPath) as IInstanceMetadata;
+        NUnit.Framework.Assert.That(metadata?.ContainsKey("processId"), Is.False);
+    }
+
+    // Fdc3Event creation steps
+    [Given(@"""([^""]*)"" is a Fdc3ChannelChangedEventDetails with currentChannelId ""([^""]*)""")]
+    public void GivenFdc3ChannelChangedEventDetailsWithChannelId(string varName, string channelId)
+    {
+        var details = new Fdc3ChannelChangedEventDetails(channelId);
+        Props[varName] = details;
+    }
+
+    [Given(@"""([^""]*)"" is a Fdc3ChannelChangedEventDetails with currentChannelId null")]
+    public void GivenFdc3ChannelChangedEventDetailsWithNullChannelId(string varName)
+    {
+        var details = new Fdc3ChannelChangedEventDetails(null);
+        Props[varName] = details;
+    }
+
+    [Given(@"""([^""]*)"" is an Fdc3Event with type ""([^""]*)"" and details ""([^""]*)""")]
+    public void GivenFdc3EventWithTypeAndDetails(string varName, string type, string detailsPath)
+    {
+        var details = ResolvePropertyPath(detailsPath);
+        var fdc3Event = new Fdc3Event(type, details);
+        Props[varName] = fdc3Event;
+    }
+
+    [Given(@"""([^""]*)"" is an Fdc3Event with type ""([^""]*)"" and null details")]
+    public void GivenFdc3EventWithTypeAndNullDetails(string varName, string type)
+    {
+        var fdc3Event = new Fdc3Event(type, null);
+        Props[varName] = fdc3Event;
+    }
+
+    [Given(@"""([^""]*)"" is an Fdc3ChannelChangedEvent with currentChannelId ""([^""]*)""")]
+    public void GivenFdc3ChannelChangedEventWithChannelId(string varName, string channelId)
+    {
+        var fdc3Event = new Fdc3ChannelChangedEvent(channelId);
+        Props[varName] = fdc3Event;
+    }
+
+    [Given(@"""([^""]*)"" is an Fdc3ChannelChangedEvent with currentChannelId null")]
+    public void GivenFdc3ChannelChangedEventWithNullChannelId(string varName)
+    {
+        var fdc3Event = new Fdc3ChannelChangedEvent(null);
+        Props[varName] = fdc3Event;
+    }
+
+    [Given(@"""([^""]*)"" is a Fdc3PrivateChannelEventDetails with contextType ""([^""]*)""")]
+    public void GivenFdc3PrivateChannelEventDetailsWithContextType(string varName, string contextType)
+    {
+        var details = new Fdc3PrivateChannelEventDetails(contextType);
+        Props[varName] = details;
+    }
+
+    [Given(@"""([^""]*)"" is a Fdc3PrivateChannelEventDetails with contextType null")]
+    public void GivenFdc3PrivateChannelEventDetailsWithNullContextType(string varName)
+    {
+        var details = new Fdc3PrivateChannelEventDetails(null);
+        Props[varName] = details;
+    }
+
+    [Given(@"""([^""]*)"" is a Fdc3PrivateChannelAddContextListenerEvent with contextType ""([^""]*)""")]
+    public void GivenFdc3PrivateChannelAddContextListenerEvent(string varName, string contextType)
+    {
+        var fdc3Event = new Fdc3PrivateChannelAddContextListenerEvent(contextType);
+        Props[varName] = fdc3Event;
+    }
+
+    [Given(@"""([^""]*)"" is a Fdc3PrivateChannelUnsubscribeListenerEvent with contextType ""([^""]*)""")]
+    public void GivenFdc3PrivateChannelUnsubscribeListenerEvent(string varName, string contextType)
+    {
+        var fdc3Event = new Fdc3PrivateChannelUnsubscribeListenerEvent(contextType);
+        Props[varName] = fdc3Event;
+    }
+
+    [Given(@"""([^""]*)"" is a Fdc3PrivateChannelDisconnectEvent")]
+    public void GivenFdc3PrivateChannelDisconnectEvent(string varName)
+    {
+        var fdc3Event = new Fdc3PrivateChanneDisconnectEvent();
+        Props[varName] = fdc3Event;
+    }
+
+    [Given(@"""([^""]*)"" is a Fdc3ContextClearedEvent with channelId ""([^""]*)"" and contextType ""([^""]*)""")]
+    public void GivenFdc3ContextClearedEventWithParameters(string varName, string channelId, string contextType)
+    {
+        var fdc3Event = new Fdc3ContextClearedEvent(channelId, contextType);
+        Props[varName] = fdc3Event;
+    }
+
+    [Given(@"""([^""]*)"" is a Fdc3ContextClearedEvent without parameters")]
+    public void GivenFdc3ContextClearedEventWithoutParameters(string varName)
+    {
+        var fdc3Event = new Fdc3ContextClearedEvent();
+        Props[varName] = fdc3Event;
+    }
+
+    [Then(@"Fdc3EventType\.UserChannelChanged is ""([^""]*)""")]
+    public void ThenFdc3EventTypeUserChannelChangedIs(string expectedValue)
+    {
+        NUnit.Framework.Assert.That(Fdc3EventType.UserChannelChanged, Is.EqualTo(expectedValue));
+    }
+
+    [Then(@"Fdc3EventType\.ContextCleared is ""([^""]*)""")]
+    public void ThenFdc3EventTypeContextClearedIs(string expectedValue)
+    {
+        NUnit.Framework.Assert.That(Fdc3EventType.ContextCleared, Is.EqualTo(expectedValue));
+    }
+
+    [Then(@"""([^""]*)"" equals Fdc3EventType\.([A-Za-z]+)")]
+    public void ThenPropertyEqualsFdc3EventTypeConstant(string varPath, string constantName)
+    {
+        var value = ResolvePropertyPath(varPath);
+        var constant = typeof(Fdc3EventType).GetProperty(constantName, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null);
+        NUnit.Framework.Assert.That(value?.ToString(), Is.EqualTo(constant?.ToString()));
+    }
+
+    [Then(@"""([^""]*)"" equals Fdc3PrivateChannelEventType\.([A-Za-z]+)")]
+    public void ThenPropertyEqualsFdc3PrivateChannelEventTypeConstant(string varPath, string constantName)
+    {
+        var value = ResolvePropertyPath(varPath);
+        var constant = typeof(Fdc3PrivateChannelEventType).GetProperty(constantName, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null);
+        NUnit.Framework.Assert.That(value?.ToString(), Is.EqualTo(constant?.ToString()));
+    }
+
+    // IChannel test steps
+    private class MockChannel : IChannel
+    {
+        public bool AddContextListenerInvoked = false;
+
+        public string Id => throw new NotImplementedException();
+        public ChannelType Type => throw new NotImplementedException();
+        public IDisplayMetadata? DisplayMetadata => throw new NotImplementedException();
+
+        public Task<IListener> AddContextListener<T>(string? contextType, ContextHandler<T> handler) where T : IContext
+        {
+            this.AddContextListenerInvoked = true;
+#pragma warning disable CS8603
+            return null;
+#pragma warning restore CS8603
+        }
+
+        public Task Broadcast(IContext context, IAppProvidableContextMetadata? metadata = null) => throw new NotImplementedException();
+        public Task<IContext?> GetCurrentContext(string? contextType) => throw new NotImplementedException();
+        public Task<IContextWithMetadata?> GetCurrentContextWithMetadata(string? contextType) => throw new NotImplementedException();
+        public Task ClearContext(string? contextType = null) => throw new NotImplementedException();
+        public Task<IListener> AddEventListener(string? eventType, Fdc3EventHandler handler) => throw new NotImplementedException();
+    }
+
+    [Given(@"I have a MockChannel")]
+    public void GivenIHaveAMockChannel()
+    {
+        var channel = new MockChannel();
+        Props["channel"] = channel;
+    }
+
+    [When(@"I add a null context listener to the channel")]
+    public void WhenIAddNullContextListenerToChannel()
+    {
+        var channel = Props["channel"] as MockChannel;
+        if (channel != null)
+        {
+#pragma warning disable CS0618
+#pragma warning disable CS8625
+            channel.AddContextListener<IContext>(null);
+#pragma warning restore CS8625
+#pragma warning restore CS0618
+        }
+    }
+
+    [Then(@"the channel should have invoked AddContextListener")]
+    public void ThenChannelShouldHaveInvokedAddContextListener()
+    {
+        var channel = Props["channel"] as MockChannel;
+        NUnit.Framework.Assert.That(channel?.AddContextListenerInvoked, Is.True);
+    }
+
+    // Contact creation steps
+    [Given(@"""([^""]*)"" is a ContactID with email ""([^""]*)"" and FDS_ID ""([^""]*)""")]
+    public void GivenContactIDWithEmailAndFdsId(string varName, string email, string fdsId)
+    {
+        var contactId = new ContactID { Email = email, FDS_ID = fdsId };
+        Props[varName] = contactId;
+    }
+
+    [Given(@"""([^""]*)"" is a Contact with contactId ""([^""]*)"" and name ""([^""]*)""")]
+    public void GivenContactWithIdAndName(string varName, string contactIdPath, string name)
+    {
+        var contactId = ResolvePropertyPath(contactIdPath) as ContactID;
+        var contact = new Contact(contactId!, name);
+        Props[varName] = contact;
+    }
+
 }
 
 
