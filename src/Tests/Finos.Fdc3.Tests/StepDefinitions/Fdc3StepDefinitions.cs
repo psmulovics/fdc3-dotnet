@@ -189,6 +189,47 @@ public class Fdc3StepDefinitions
         NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new Image(null!));
     }
 
+    [Then(@"creating an IntentMetadata with null name should throw ArgumentNullException")]
+    public void ThenCreatingIntentMetadataWithNullNameThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new IntentMetadata(null!));
+    }
+
+    [Then(@"creating an ImplementationMetadata with null fdc3Version should throw ArgumentNullException")]
+    public void ThenCreatingImplementationMetadataWithNullFdc3VersionThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => 
+            new ImplementationMetadata(null!, "provider", "version", new OptionalDesktopAgentFeatures(), new AppMetadata("app")));
+    }
+
+    [Then(@"creating an ImplementationMetadata with null provider should throw ArgumentNullException")]
+    public void ThenCreatingImplementationMetadataWithNullProviderThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => 
+            new ImplementationMetadata("2.0", null!, "version", new OptionalDesktopAgentFeatures(), new AppMetadata("app")));
+    }
+
+    [Then(@"creating an ImplementationMetadata with null providerVersion should throw ArgumentNullException")]
+    public void ThenCreatingImplementationMetadataWithNullProviderVersionThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => 
+            new ImplementationMetadata("2.0", "provider", null!, new OptionalDesktopAgentFeatures(), new AppMetadata("app")));
+    }
+
+    [Then(@"creating an ImplementationMetadata with null optionalFeatures should throw ArgumentNullException")]
+    public void ThenCreatingImplementationMetadataWithNullOptionalFeaturesThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => 
+            new ImplementationMetadata("2.0", "provider", "version", null!, new AppMetadata("app")));
+    }
+
+    [Then(@"creating an ImplementationMetadata with null appMetadata should throw ArgumentNullException")]
+    public void ThenCreatingImplementationMetadataWithNullAppMetadataThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => 
+            new ImplementationMetadata("2.0", "provider", "version", new OptionalDesktopAgentFeatures(), null!));
+    }
+
     // Error constants verification steps
     [Then(@"OpenError\.([A-Za-z]+) is ""([^""]*)""")]
     public void ThenOpenErrorConstantIs(string constantName, string expectedValue)
@@ -255,10 +296,42 @@ public class Fdc3StepDefinitions
     }
 
     // IntentMetadata creation steps
+    [Given(@"""([^""]*)"" is an IntentMetadata with name ""([^""]*)""")]
+    public void GivenIntentMetadataWithName(string varName, string name)
+    {
+        var metadata = new IntentMetadata(name);
+        Props[varName] = metadata;
+    }
+
     [Given(@"""([^""]*)"" is an IntentMetadata with name ""([^""]*)"" and displayName ""([^""]*)""")]
     public void GivenIntentMetadataWithNameAndDisplayName(string varName, string name, string displayName)
     {
         var metadata = new IntentMetadata(name, displayName);
+        Props[varName] = metadata;
+    }
+
+    // DisplayMetadata creation steps
+    [Given(@"""([^""]*)"" is a DisplayMetadata with no parameters")]
+    public void GivenDisplayMetadataWithNoParameters(string varName)
+    {
+        var metadata = new DisplayMetadata();
+        Props[varName] = metadata;
+    }
+
+    [Given(@"""([^""]*)"" is a DisplayMetadata with name ""([^""]*)"" and color ""([^""]*)"" and glyph ""([^""]*)""")]
+    public void GivenDisplayMetadataWithNameColorAndGlyph(string varName, string name, string color, string glyph)
+    {
+        var metadata = new DisplayMetadata(name, color, glyph);
+        Props[varName] = metadata;
+    }
+
+    // ImplementationMetadata creation steps
+    [Given(@"""([^""]*)"" is an ImplementationMetadata with fdc3Version ""([^""]*)"" and provider ""([^""]*)"" and providerVersion ""([^""]*)"" and appId ""([^""]*)""")]
+    public void GivenImplementationMetadataWithParameters(string varName, string fdc3Version, string provider, string providerVersion, string appId)
+    {
+        var appMetadata = new AppMetadata(appId);
+        var features = new OptionalDesktopAgentFeatures();
+        var metadata = new ImplementationMetadata(fdc3Version, provider, providerVersion, features, appMetadata);
         Props[varName] = metadata;
     }
 
