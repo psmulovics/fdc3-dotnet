@@ -798,6 +798,80 @@ public class Fdc3StepDefinitions
         Props[varName] = instrument;
     }
 
+    // ContextType creation steps
+    [Given(@"""([^""]*)"" is ContextType\.Nothing")]
+    public void GivenContextTypeNothing(string varName)
+    {
+        var nothing = ContextType.Nothing;
+        Props[varName] = nothing;
+    }
+
+    // Country creation steps
+    [Given(@"""([^""]*)"" is a CountryID with ISOALPHA2 ""([^""]*)"" and ISOALPHA3 ""([^""]*)""")]
+    public void GivenCountryIDWithCodes(string varName, string alpha2, string alpha3)
+    {
+        var countryId = new CountryID { ISOALPHA2 = alpha2, ISOALPHA3 = alpha3 };
+        Props[varName] = countryId;
+    }
+
+    [Given(@"""([^""]*)"" is a Country with countryId ""([^""]*)"" and name ""([^""]*)""")]
+    public void GivenCountryWithIdAndName(string varName, string countryIdPath, string name)
+    {
+        var countryId = ResolvePropertyPath(countryIdPath) as CountryID;
+        var country = new Country(countryId!, name);
+        Props[varName] = country;
+    }
+
+    // Currency creation steps
+    [Given(@"""([^""]*)"" is a CurrencyID with CURRENCY_ISOCODE ""([^""]*)""")]
+    public void GivenCurrencyIDWithCode(string varName, string currencyCode)
+    {
+        var currencyId = new CurrencyID { CURRENCY_ISOCODE = currencyCode };
+        Props[varName] = currencyId;
+    }
+
+    [Given(@"""([^""]*)"" is a Currency with currencyId ""([^""]*)"" and name ""([^""]*)""")]
+    public void GivenCurrencyWithIdAndName(string varName, string currencyIdPath, string name)
+    {
+        var currencyId = ResolvePropertyPath(currencyIdPath) as CurrencyID;
+        var currency = new Currency(currencyId!, name);
+        Props[varName] = currency;
+    }
+
+    // Nothing creation steps
+    [Given(@"""([^""]*)"" is a Nothing")]
+    public void GivenNothing(string varName)
+    {
+        var nothing = new Nothing();
+        Props[varName] = nothing;
+    }
+
+    // TimeRange creation steps
+    [Given(@"""([^""]*)"" is now in ISO8601 format")]
+    public void GivenNowInISO8601Format(string varName)
+    {
+        var now = DateTime.Now.ToString("o");
+        Props[varName] = now;
+    }
+
+    [Given(@"""([^""]*)"" is a TimeRange with startTime ""([^""]*)"" and endTime ""([^""]*)"" and name ""([^""]*)""")]
+    public void GivenTimeRangeWithTimes(string varName, string startTimePath, string endTimePath, string name)
+    {
+        var startTime = ResolvePropertyPath(startTimePath)?.ToString();
+        var endTime = ResolvePropertyPath(endTimePath)?.ToString();
+        var timeRange = new TimeRange(startTime, endTime, null, name);
+        Props[varName] = timeRange;
+    }
+
+    // TransactionResult creation steps
+    [Given(@"""([^""]*)"" is a TransactionResult with status ""([^""]*)"" and context ""([^""]*)"" and message ""([^""]*)""")]
+    public void GivenTransactionResultWithStatusContextAndMessage(string varName, string status, string contextPath, string message)
+    {
+        var context = ResolvePropertyPath(contextPath) as IContext;
+        var result = new TransactionResult(status, context!, message);
+        Props[varName] = result;
+    }
+
 }
 
 
