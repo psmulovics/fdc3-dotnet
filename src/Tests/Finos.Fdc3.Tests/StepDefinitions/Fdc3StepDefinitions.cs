@@ -872,6 +872,40 @@ public class Fdc3StepDefinitions
         Props[varName] = result;
     }
 
+    // ChartStyle constant verification steps
+    [Then(@"ChartStyle\.([A-Za-z]+) is ""([^""]*)""")]
+    public void ThenChartStyleConstantIs(string constantName, string expectedValue)
+    {
+        var value = typeof(ChartStyle).GetProperty(constantName, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null);
+        NUnit.Framework.Assert.That(value?.ToString(), Is.EqualTo(expectedValue));
+    }
+
+    // MessageText creation steps
+    [Given(@"""([^""]*)"" is a MessageText with textPlain ""([^""]*)"" and textMarkdown ""([^""]*)""")]
+    public void GivenMessageTextWithTexts(string varName, string textPlain, string textMarkdown)
+    {
+        var messageText = new MessageText { TextPlain = textPlain, TextMarkdown = textMarkdown };
+        Props[varName] = messageText;
+    }
+
+    // Message creation steps
+    [Given(@"""([^""]*)"" is a Message with text ""([^""]*)""")]
+    public void GivenMessageWithText(string varName, string textPath)
+    {
+        var text = ResolvePropertyPath(textPath) as MessageText;
+        var message = new Message(text);
+        Props[varName] = message;
+    }
+
+    // InstrumentList creation steps
+    [Given(@"""([^""]*)"" is an InstrumentList with instruments containing ""([^""]*)"" and name ""([^""]*)""")]
+    public void GivenInstrumentListWithInstruments(string varName, string instrumentPath, string name)
+    {
+        var instrument = ResolvePropertyPath(instrumentPath) as Instrument;
+        var instrumentList = new InstrumentList(new[] { instrument! }, name);
+        Props[varName] = instrumentList;
+    }
+
 }
 
 
