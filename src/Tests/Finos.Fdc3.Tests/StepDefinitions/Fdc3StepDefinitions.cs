@@ -782,6 +782,22 @@ public class Fdc3StepDefinitions
         Props[varName] = contact;
     }
 
+    // Instrument creation steps
+    [Given(@"""([^""]*)"" is an InstrumentID with ticker ""([^""]*)""")]
+    public void GivenInstrumentIDWithTicker(string varName, string ticker)
+    {
+        var instId = new InstrumentID { Ticker = ticker };
+        Props[varName] = instId;
+    }
+
+    [Given(@"""([^""]*)"" is an Instrument with instrumentId ""([^""]*)""")]
+    public void GivenInstrumentWithId(string varName, string instIdPath)
+    {
+        var instId = ResolvePropertyPath(instIdPath) as InstrumentID;
+        var instrument = new Instrument(instId!);
+        Props[varName] = instrument;
+    }
+
 }
 
 
