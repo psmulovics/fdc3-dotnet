@@ -6,6 +6,7 @@
 using NUnit.Framework;
 using TechTalk.SpecFlow;
 using System.Reflection;
+using Finos.Fdc3.Context;
 
 namespace Finos.Fdc3.Tests.StepDefinitions;
 
@@ -230,6 +231,62 @@ public class Fdc3StepDefinitions
             new ImplementationMetadata("2.0", "provider", "version", new OptionalDesktopAgentFeatures(), null!));
     }
 
+    [Then(@"creating a DetachedSignature with null protected should throw ArgumentNullException")]
+    public void ThenCreatingDetachedSignatureWithNullProtectedThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new DetachedSignature(null!, "sig"));
+    }
+
+    [Then(@"creating a DetachedSignature with null signature should throw ArgumentNullException")]
+    public void ThenCreatingDetachedSignatureWithNullSignatureThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new DetachedSignature("header", null!));
+    }
+
+    [Then(@"a DetachedSignature should have read-only properties")]
+    public void ThenDetachedSignatureShouldHaveReadOnlyProperties()
+    {
+        var sig = new DetachedSignature("header", "sig");
+        var protectedProp = typeof(DetachedSignature).GetProperty("Protected");
+        var signatureProp = typeof(DetachedSignature).GetProperty("Signature");
+        
+        NUnit.Framework.Assert.That(protectedProp?.CanWrite, Is.False);
+        NUnit.Framework.Assert.That(signatureProp?.CanWrite, Is.False);
+    }
+
+    [Then(@"creating a ContextWithMetadata with null context should throw ArgumentNullException")]
+    public void ThenCreatingContextWithMetadataWithNullContextThrows()
+    {
+        var appId = new AppIdentifier("testapp");
+        var metadata = new ContextMetadata(appId, DateTime.UtcNow, Guid.NewGuid().ToString());
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new ContextWithMetadata(null!, metadata));
+    }
+
+    [Then(@"creating a ContextWithMetadata with null metadata should throw ArgumentNullException")]
+    public void ThenCreatingContextWithMetadataWithNullMetadataThrows()
+    {
+        var contact = new Contact(new ContactID { Email = "test@example.com" }, "Test");
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new ContextWithMetadata(contact, null!));
+    }
+
+    [Then(@"ContextWithMetadata should implement IContextWithMetadata")]
+    public void ThenContextWithMetadataShouldImplementInterface()
+    {
+        var interfaces = typeof(ContextWithMetadata).GetInterfaces();
+        var hasInterface = interfaces.Any(i => i.Name == "IContextWithMetadata");
+        NUnit.Framework.Assert.That(hasInterface, Is.True);
+    }
+
+    [Then(@"ContextWithMetadata should have read-only properties")]
+    public void ThenContextWithMetadataShouldHaveReadOnlyProperties()
+    {
+        var contextProp = typeof(ContextWithMetadata).GetProperty("Context");
+        var metadataProp = typeof(ContextWithMetadata).GetProperty("Metadata");
+        
+        NUnit.Framework.Assert.That(contextProp?.CanWrite, Is.False);
+        NUnit.Framework.Assert.That(metadataProp?.CanWrite, Is.False);
+    }
+
     // Error constants verification steps
     [Then(@"OpenError\.([A-Za-z]+) is ""([^""]*)""")]
     public void ThenOpenErrorConstantIs(string constantName, string expectedValue)
@@ -333,6 +390,42 @@ public class Fdc3StepDefinitions
         var features = new OptionalDesktopAgentFeatures();
         var metadata = new ImplementationMetadata(fdc3Version, provider, providerVersion, features, appMetadata);
         Props[varName] = metadata;
+    }
+
+    // DetachedSignature creation steps
+    [Given(@"""([^""]*)"" is a DetachedSignature with protected ""([^""]*)"" and signature ""([^""]*)""")]
+    public void GivenDetachedSignatureWithProtectedAndSignature(string varName, string protectedHeader, string signature)
+    {
+        var sig = new DetachedSignature(protectedHeader, signature);
+        Props[varName] = sig;
+    }
+
+    // ContextMetadata creation steps
+    [Given(@"""([^""]*)"" is a ContextMetadata with appId ""([^""]*)""")]
+    public void GivenContextMetadataWithAppId(string varName, string appId)
+    {
+        var appId_obj = new AppIdentifier(appId);
+        var metadata = new ContextMetadata(appId_obj, DateTime.UtcNow, Guid.NewGuid().ToString());
+        Props[varName] = metadata;
+    }
+
+    [Given(@"""([^""]*)"" is a ContextMetadata with appId ""([^""]*)"" and signature ""([^""]*)""")]
+    public void GivenContextMetadataWithAppIdAndSignature(string varName, string appId, string signaturePath)
+    {
+        var appId_obj = new AppIdentifier(appId);
+        var signature = ResolvePropertyPath(signaturePath);
+        var metadata = new ContextMetadata(appId_obj, DateTime.UtcNow, Guid.NewGuid().ToString(), signature: signature as IDetachedSignature);
+        Props[varName] = metadata;
+    }
+
+    // ContextWithMetadata creation steps
+    [Given(@"""([^""]*)"" is a ContextWithMetadata with metadata ""([^""]*)""")]
+    public void GivenContextWithMetadataWithMetadata(string varName, string metadataPath)
+    {
+        var metadata = ResolvePropertyPath(metadataPath) as IContextMetadata;
+        var contact = new Contact(new ContactID { Email = "test@example.com" }, "Test Contact");
+        var wrapper = new ContextWithMetadata(contact, metadata!);
+        Props[varName] = wrapper;
     }
 
     // AppIntent creation steps
