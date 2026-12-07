@@ -48,6 +48,28 @@ public class Fdc3StepDefinitions
         Props[varName] = appMetadata;
     }
 
+    [Given(@"""([^""]*)"" is an AppMetadata with appId ""([^""]*)"" and name ""([^""]*)"" and version ""([^""]*)""")]
+    public void GivenAppMetadataWithAppIdNameAndVersion(string varName, string appId, string name, string version)
+    {
+        var appMetadata = new AppMetadata(appId, name: name, version: version);
+        Props[varName] = appMetadata;
+    }
+
+    // AppIdentifier creation
+    [Given(@"""([^""]*)"" is an AppIdentifier with appId ""([^""]*)""")]
+    public void GivenAppIdentifierWithAppId(string varName, string appId)
+    {
+        var appIdentifier = new AppIdentifier(appId);
+        Props[varName] = appIdentifier;
+    }
+
+    [Given(@"""([^""]*)"" is an AppIdentifier with appId ""([^""]*)"" and instanceId ""([^""]*)""")]
+    public void GivenAppIdentifierWithAppIdAndInstanceId(string varName, string appId, string instanceId)
+    {
+        var appIdentifier = new AppIdentifier(appId, instanceId);
+        Props[varName] = appIdentifier;
+    }
+
     // IntentResolution creation
     [Given(@"""([^""]*)"" is an IntentResolution with appId ""([^""]*)"" and intent ""([^""]*)""")]
     public void GivenIntentResolutionWithAppIdAndIntent(string varName, string appId, string intent)
@@ -114,6 +136,32 @@ public class Fdc3StepDefinitions
     {
         var obj = ResolvePropertyPath(propPath);
         NUnit.Framework.Assert.That(obj?.ToString(), Is.EqualTo(expectedValue));
+    }
+
+    // Exception handling steps
+    [Then(@"creating an AppMetadata with null appId should throw ArgumentNullException")]
+    public void ThenCreatingAppMetadataWithNullAppIdThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new AppMetadata(null!));
+    }
+
+    [Then(@"creating an AppIdentifier with null appId should throw ArgumentNullException")]
+    public void ThenCreatingAppIdentifierWithNullAppIdThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new AppIdentifier(null!));
+    }
+
+    [Then(@"creating an IntentResolution with null source should throw ArgumentNullException")]
+    public void ThenCreatingIntentResolutionWithNullSourceThrows()
+    {
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new MockIntentResolution(null!, "intent"));
+    }
+
+    [Then(@"creating an IntentResolution with null intent should throw ArgumentNullException")]
+    public void ThenCreatingIntentResolutionWithNullIntentThrows()
+    {
+        var appMetadata = new AppMetadata("testapp");
+        NUnit.Framework.Assert.Throws<ArgumentNullException>(() => new MockIntentResolution(appMetadata, null!));
     }
 
     // Test helper class
